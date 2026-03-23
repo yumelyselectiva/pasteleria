@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>La Petite Patisserie AI</title>
+    <style>
+        :root { --cafe: #5d4037; --crema: #fff8e1; --fresa: #ff8a80; }
+        body { font-family: 'Segoe UI', serif; background-color: var(--crema); color: var(--cafe); display: flex; justify-content: center; padding: 20px; }
+        .card { background: white; padding: 30px; border-radius: 20px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); max-width: 500px; width: 100%; border: 2px solid #d7ccc8; }
+        h1 { text-align: center; color: var(--cafe); font-style: italic; border-bottom: 2px solid var(--fresa); padding-bottom: 10px; }
+        #chat-box { height: 300px; overflow-y: auto; border: 1px solid #d7ccc8; padding: 10px; margin-bottom: 20px; background: #fafafa; border-radius: 10px; }
+        .input-group { display: flex; gap: 10px; }
+        input { flex-grow: 1; padding: 12px; border: 1px solid #d7ccc8; border-radius: 8px; outline: none; }
+        button { background: var(--cafe); color: white; border: none; padding: 12px 20px; border-radius: 8px; cursor: pointer; transition: 0.3s; }
+        button:hover { background: var(--fresa); }
+        .msg { margin-bottom: 10px; padding: 8px; border-radius: 5px; }
+        .user { background: #e3f2fd; text-align: right; }
+        .ai { background: #f1f8e9; border-left: 4px solid var(--fresa); }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h1>🍰 La Petite Patisserie</h1>
+        <div id="chat-box"></div>
+        <div class="input-group">
+            <input type="text" id="userInput" placeholder="Pregunta por una receta o historia...">
+            <button onclick="preguntar()">Consultar</button>
+        </div>
+    </div>
+
+    <script>
+        async function preguntar() {
+            const input = document.getElementById('userInput');
+            const chatBox = document.getElementById('chat-box');
+            if (!input.value) return;
+
+            chatBox.innerHTML += `<div class="msg user"><b>Tú:</b> ${input.value}</div>`;
+            const query = input.value;
+            input.value = '';
+
+            // Llamada a tu API de Vercel
+            const response = await fetch('/api/chat', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ pregunta: query })
+            });
+            const data = await response.json();
+            
+            chatBox.innerHTML += `<div class="msg ai"><b>Chef:</b> ${data.respuesta}</div>`;
+            chatBox.scrollTop = chatBox.scrollHeight;
+        }
+    </script>
+</body>
+</html>
